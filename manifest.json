@@ -1,0 +1,20 @@
+{
+  "name": "Vibe Board",
+  "id": "vibe-board-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma", "figjam"],
+  "networkAccess": {
+    "allowedDomains": [
+      "https://current-vibe-board.vercel.app",
+      "https://vibe-board-two.vercel.app",
+      "https://images.are.na",
+      "https://d2w9rnfcy7mm78.cloudfront.net",
+      "https://images.unsplash.com",
+      "https://plus.unsplash.com"
+    ],
+    "reasoning": "Fetches Vibe Board JSON snapshots and the Are.na/Unsplash CDN images they reference."
+  },
+  "documentAccess": "dynamic-page"
+}

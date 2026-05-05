@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: #fafaf7;
+        color: #0a0a0a;
+        margin: 0;
+        padding: 16px;
+        font-size: 12px;
+      }
+      h1 {
+        font-size: 13px;
+        margin: 0 0 2px;
+      }
+      p.hint {
+        margin: 0 0 12px;
+        color: #737373;
+      }
+      label {
+        display: block;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: #737373;
+        margin-bottom: 4px;
+      }
+      input[type="text"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px 10px;
+        border: 1px solid #d4d4d4;
+        border-radius: 2px;
+        background: #fff;
+        font-size: 12px;
+        font-family: inherit;
+      }
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #0a0a0a;
+      }
+      .row {
+        margin-top: 12px;
+        display: flex;
+        gap: 8px;
+      }
+      button {
+        padding: 8px 14px;
+        border: 0;
+        background: #0a0a0a;
+        color: #fff;
+        border-radius: 2px;
+        font-family: inherit;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        cursor: pointer;
+      }
+      button.ghost {
+        background: transparent;
+        border: 1px solid #a3a3a3;
+        color: #525252;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .status {
+        margin-top: 12px;
+        font-size: 11px;
+        color: #737373;
+        min-height: 16px;
+      }
+      .status.err {
+        color: #dc2626;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Vibe Board</h1>
+    <p class="hint">Paste a Vibe Board share URL and hit Import.</p>
+
+    <label for="url">Share URL</label>
+    <input
+      id="url"
+      type="text"
+      placeholder="https://your-deploy.vercel.app/boards/abc123"
+    />
+
+    <div class="row">
+      <button id="import">Import</button>
+      <button class="ghost" id="cancel">Close</button>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <script>
+      const $url = document.getElementById("url");
+      const $status = document.getElementById("status");
+      const $import = document.getElementById("import");
+      const $cancel = document.getElementById("cancel");
+
+      $import.onclick = () => {
+        const raw = ($url.value || "").trim();
+        if (!raw) {
+          setStatus("Paste a share URL first.", true);
+          return;
+        }
+        setStatus("Importing…");
+        $import.disabled = true;
+        parent.postMessage(
+          { pluginMessage: { type: "import", url: raw } },
+          "*",
+        );
+      };
+
+      $cancel.onclick = () => {
+        parent.postMessage({ pluginMessage: { type: "close" } }, "*");
+      };
+
+      onmessage = (event) => {
+        const msg = event.data.pluginMessage;
+        if (!msg) return;
+        if (msg.type === "status") {
+          setStatus(msg.text, msg.error);
+          $import.disabled = !!msg.loading;
+        }
+      };
+
+      function setStatus(text, err) {
+        $status.textContent = text || "";
+        $status.className = err ? "status err" : "status";
+      }
+    </script>
+  </body>
+</html>
